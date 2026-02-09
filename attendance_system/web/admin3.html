@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin3 - Face Scanning</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    .period-select{padding:10px;font-size:16px;border-radius:8px;margin:10px 0}
+    .scan-btn{padding:15px 30px;font-size:18px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer}
+    .scan-btn:hover{background:#059669}
+    .results{margin:20px 0;padding:15px;background:#f0f9ff;border-radius:8px}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Admin3 - Face Attendance Scanner</div>
+    <nav>
+      <a href="/gdrive.html">🌐 Google Drive</a>
+      <a href="/" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1>Face-Only Attendance Scanner</h1>
+      <div class="stats-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0">
+        <div class="stat-card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:20px;border-radius:12px">
+          <h3 style="margin:0 0 8px;font-size:14px">Total Students</h3>
+          <div class="value" id="stat-total" style="font-size:32px;font-weight:700">0</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#f093fb,#f5576c);color:white;padding:20px;border-radius:12px">
+          <h3 style="margin:0 0 8px;font-size:14px">Today</h3>
+          <div class="value" id="stat-today" style="font-size:32px;font-weight:700">0</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#4facfe,#00f2fe);color:white;padding:20px;border-radius:12px">
+          <h3 style="margin:0 0 8px;font-size:14px">Students Present</h3>
+          <div class="value" id="stat-unique" style="font-size:32px;font-weight:700">0</div>
+        </div>
+      </div>
+      
+      <div class="form">
+        <h2>📊 Student Data Management</h2>
+        <div style="background:#fef08a;padding:15px;border-radius:8px;margin-bottom:20px">
+          <label style="display:block;margin-bottom:10px"><strong>Import Students from Excel:</strong></label>
+          <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" style="padding:8px;border:2px solid #f59e0b;border-radius:8px;width:100%;box-sizing:border-box"/>
+          <p style="font-size:12px;margin-top:8px;color:#666">Supported: .xlsx, .xls, .csv (Columns: Roll Number, Name)</p>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <button id="import-btn" style="padding:10px 20px;background:#f59e0b;color:white;border:none;border-radius:8px;cursor:pointer">Import Students</button>
+            <a href="students_sample.csv" download style="padding:10px 20px;background:#06b6d4;color:white;border:none;border-radius:8px;text-decoration:none;display:inline-block">📥 Download Sample CSV</a>
+          </div>
+        </div>
+
+        <h2>📹 Face Scanning</h2>
+        <label>Select Period</label>
+        <select id="period" class="period-select">
+          <option value="1">Period 1</option>
+          <option value="2">Period 2</option>
+          <option value="3">Period 3</option>
+          <option value="4">Period 4</option>
+          <option value="5">Period 5</option>
+          <option value="6">Period 6</option>
+        </select>
+        <button id="start-scan" class="scan-btn">Start Face Scanning</button>
+        <div id="results" class="results" style="display:none"></div>
+      </div>
+
+      <h2>📋 Student Registry</h2>
+      <div style="margin:10px 0">
+        <button id="view-students-btn" style="padding:10px 20px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer;margin-right:10px">View All Students</button>
+        <button id="clear-students-btn" style="padding:10px 20px;background:#ef4444;color:white;border:none;border-radius:8px;cursor:pointer">Clear Student Registry</button>
+      </div>
+      <table class="grid" style="margin-top:10px">
+        <thead><tr><th>Roll Number</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="student-records"></tbody>
+      </table>
+
+      <h2>Attendance Records</h2>
+      <div style="margin:10px 0">
+        <button id="reset-btn" style="padding:10px 20px;background:#ef4444;color:white;border:none;border-radius:8px;cursor:pointer;margin-right:10px">Reset All Records</button>
+        <button id="show-summary-btn" style="padding:10px 20px;background:#8b5cf6;color:white;border:none;border-radius:8px;cursor:pointer;margin-right:10px">Present/Absent Summary</button>
+        <button id="export-pdf-btn" style="padding:10px 20px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer">📥 Export as PDF</button>
+      </div>
+      <div id="summary-section" style="display:none;background:#fef3c7;padding:15px;border-radius:8px;margin:15px 0">
+        <h3>Attendance Summary</h3>
+        <table class="grid" style="width:100%">
+          <thead><tr><th>Roll Number</th><th>Name</th><th>Status</th></tr></thead>
+          <tbody id="summary-records"></tbody>
+        </table>
+      </div>
+      <table class="grid">
+        <thead><tr><th>Student ID</th><th>Name</th><th>Date</th><th>Time</th><th>Period</th><th>Actions</th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="admin3.js"></script>
+</body>
+</html>

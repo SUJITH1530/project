@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Google Drive Sync - SAMVIDHA</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .sync-container{max-width:800px;margin:0 auto}
+    .operation-card{margin:20px 0;padding:20px;background:#f6fbff;border-radius:12px;border-left:4px solid #2f7be4}
+    .operation-card h3{margin:0 0 10px 0;color:#2f7be4}
+    .operation-card p{margin:10px 0;color:#555}
+    .operation-card button{padding:12px 24px;background:#2f7be4;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px;margin-top:10px}
+    .operation-card button:hover{background:#2168c6}
+    .status-badge{display:inline-block;padding:5px 12px;border-radius:6px;font-size:14px;margin-left:10px}
+    .status-ok{background:#d1fae5;color:#065f46}
+    .status-error{background:#fee2e2;color:#991b1b}
+    .message-box{margin:15px 0;padding:12px;border-radius:8px;display:none}
+    .message-success{background:#d1fae5;color:#065f46}
+    .message-error{background:#fee2e2;color:#991b1b}
+    .message-info{background:#dbeafe;color:#1e40af}
+    .credentials-box{background:#fff3cd;border:1px solid #ffc107;padding:15px;border-radius:8px;margin:20px 0}
+    .credentials-box h4{margin:0 0 10px 0;color:#856404}
+    .credentials-box ol{margin:10px 0;padding-left:20px}
+    .credentials-box li{margin:5px 0}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🌐 Google Drive Sync Manager</div>
+    <nav><a href="/" id="logout">Back to Login</a></nav>
+  </header>
+  <main>
+    <section class="sync-container">
+      <div class="card">
+        <h1>Google Drive Integration</h1>
+        <p>Sync student data and attendance logs with Google Drive</p>
+        <div id="status-message" class="message-box"></div>
+        
+        <div id="credentials-warning" class="credentials-box" style="display:none">
+          <h4>⚠️ Setup Required</h4>
+          <p>Google Drive credentials not found. Follow these steps:</p>
+          <ol>
+            <li>Go to <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
+            <li>Create a project or select existing</li>
+            <li>Enable Google Drive API</li>
+            <li>Create OAuth 2.0 credentials (Desktop app)</li>
+            <li>Download <code>credentials.json</code> to <code>attendance_system/</code> folder</li>
+            <li>Refresh this page</li>
+          </ol>
+        </div>
+
+        <div class="operation-card">
+          <h3>📤 1. Upload Student Photos and Data</h3>
+          <p>Upload all registered students (photos + names) to Google Drive folder</p>
+          <p><strong>Current Students:</strong> <span id="student-count">Loading...</span></p>
+          <button id="btn-upload" onclick="uploadStudents()">Upload to Drive</button>
+          <div id="msg-upload" class="message-box"></div>
+        </div>
+
+        <div class="operation-card">
+          <h3>📊 2. Sync Attendance Logs</h3>
+          <p>Backup RFID attendance and face-only attendance records to Google Drive</p>
+          <p><strong>Files:</strong> attendance.csv + attendance_admin3.csv</p>
+          <button id="btn-sync" onclick="syncAttendance()">Sync Logs</button>
+          <div id="msg-sync" class="message-box"></div>
+        </div>
+
+        <div class="operation-card">
+          <h3>📥 3. Download Student Registry</h3>
+          <p>Download and merge student registry from Google Drive to local database</p>
+          <p><strong>Updates:</strong> New students + photos</p>
+          <button id="btn-download" onclick="downloadRegistry()">Download Registry</button>
+          <div id="msg-download" class="message-box"></div>
+        </div>
+
+        <div class="operation-card" style="border-left-color:#10b981">
+          <h3>🚀 4. Run All Operations</h3>
+          <p>Execute all sync operations in sequence (upload → sync → download)</p>
+          <button id="btn-all" onclick="runAll()" style="background:#10b981">Run All</button>
+          <div id="msg-all" class="message-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="gdrive.js"></script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>Monthly Summary - Attendance System</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700">
+	<style>
+		body {
+			font-family: 'Source Sans Pro', sans-serif;
+		}
+		.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+			background-color: #007bff;
+			border-left: 3px solid #fff;
+		}
+		.monthly-calendar {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			gap: 10px;
+			margin-bottom: 30px;
+		}
+		.date-cell {
+			background: #fff;
+			border: 2px solid #e3e6f0;
+			border-radius: 5px;
+			padding: 12px;
+			cursor: pointer;
+			transition: all 0.3s;
+			text-align: center;
+		}
+		.date-cell:hover {
+			border-color: #007bff;
+			box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+		}
+		.date-cell.active {
+			background: #007bff;
+			color: #fff;
+			border-color: #007bff;
+		}
+		.date-cell .date-number {
+			font-size: 18px;
+			font-weight: bold;
+		}
+		.date-cell .date-stats {
+			font-size: 12px;
+			margin-top: 6px;
+		}
+		.date-cell .present {
+			color: #28a745;
+		}
+		.date-cell .absent {
+			color: #dc3545;
+		}
+		.attendance-list {
+			background: #fff;
+			border-radius: 5px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+		.attendance-row {
+			display: flex;
+			padding: 12px 15px;
+			border-bottom: 1px solid #eee;
+			align-items: center;
+		}
+		.attendance-row:last-child {
+			border-bottom: none;
+		}
+		.attendance-row.present {
+			background: #f1f9f6;
+		}
+		.attendance-row.absent {
+			background: #fff5f5;
+		}
+		.student-id {
+			min-width: 100px;
+			font-weight: 600;
+		}
+		.student-name {
+			min-width: 200px;
+			color: #333;
+		}
+		.entry-time {
+			min-width: 150px;
+			color: #28a745;
+		}
+		.exit-time {
+			min-width: 150px;
+			color: #dc3545;
+		}
+		.status-badge {
+			padding: 4px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+		.status-badge.present {
+			background: #d4edda;
+			color: #155724;
+		}
+		.status-badge.absent {
+			background: #f8d7da;
+			color: #721c24;
+		}
+		.status-badge.late {
+			background: #fff3cd;
+			color: #856404;
+		}
+		.no-records {
+			text-align: center;
+			padding: 30px;
+			color: #999;
+		}
+		.header-row {
+			display: flex;
+			padding: 12px 15px;
+			background: #f8f9fa;
+			border-bottom: 2px solid #dee2e6;
+			font-weight: 600;
+			color: #333;
+		}
+		.filter-card {
+			background: #fff;
+			padding: 20px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+	</style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+	<!-- Navbar -->
+	<nav class="main-header navbar navbar-expand navbar-white navbar-light">
+		<ul class="navbar-nav">
+			<li class="nav-item">
+				<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="/attendance.html" class="nav-link">Home</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="#" class="nav-link">Contact</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="/index.html" class="nav-link text-danger">Sign out</a>
+			</li>
+		</ul>
+
+		<ul class="navbar-nav ml-auto">
+			<li class="nav-item dropdown">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<i class="far fa-bell"></i>
+					<span class="badge badge-warning navbar-badge">0</span>
+				</a>
+			</li>
+			<li class="nav-item dropdown user user-menu open">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<img src="https://via.placeholder.com/32" class="user-image img-circle elevation-2" alt="User Image">
+					<span class="d-none d-md-inline">Dean of Attendance</span>
+				</a>
+				<ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+					<li class="user-header bg-primary">
+						<img src="https://via.placeholder.com/90" class="img-circle elevation-2" alt="User Image">
+						<p>Dean of Attendance<small>Since 2025</small></p>
+					</li>
+					<li class="user-footer">
+						<a href="/index.html" class="btn btn-default btn-flat float-right">Sign out</a>
+					</li>
+				</ul>
+			</li>
+		</ul>
+	</nav>
+
+	<!-- Main Sidebar Container -->
+	<aside class="main-sidebar sidebar-dark-primary elevation-4">
+		<a href="#" class="brand-link">
+			<i class="fas fa-graduation-cap brand-image"></i>
+			<span class="brand-text font-weight-light">Attendance</span>
+		</a>
+
+		<div class="sidebar">
+			<nav class="mt-2">
+				<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+					<li class="nav-item">
+						<a href="/attendance.html" class="nav-link">
+							<i class="nav-icon fas fa-tachometer-alt"></i>
+							<p>Dashboard</p>
+						</a>
+					</li>
+					<li class="nav-item has-treeview menu-open">
+						<a href="#" class="nav-link active">
+							<i class="nav-icon fas fa-calendar-check"></i>
+							<p>Attendance<i class="fas fa-angle-left right"></i></p>
+						</a>
+						<ul class="nav nav-treeview">
+							<li class="nav-item">
+								<a href="#" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Mark Attendance</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/attendance-report.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Attendance Report</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/monthly-summary.html" class="nav-link active">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Monthly Summary</p>
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-users"></i>
+							<p>Students</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-file-alt"></i>
+							<p>Reports</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-cog"></i>
+							<p>Settings</p>
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+	</aside>
+
+	<!-- Content Wrapper -->
+	<div class="content-wrapper">
+		<section class="content-header">
+			<div class="container-fluid">
+				<div class="row mb-2">
+					<div class="col-sm-6"><h1>Monthly Summary</h1></div>
+					<div class="col-sm-6">
+						<ol class="breadcrumb float-sm-right">
+							<li class="breadcrumb-item"><a href="/attendance.html">Home</a></li>
+							<li class="breadcrumb-item active">Monthly Summary</li>
+						</ol>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="content">
+			<!-- Filter Section -->
+			<div class="filter-card">
+				<div class="row">
+					<div class="col-md-3">
+						<label for="ay">Academic Year</label>
+						<select id="ay" name="ay" class="form-control select2">
+							<option value="2025-26">2025-26</option>
+							<option value="2024-25">2024-25</option>
+							<option value="2023-24">2023-24</option>
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label for="section">Section</label>
+						<select id="section" name="section" class="form-control select2">
+							<option value="">All Sections</option>
+							<option value='CSE:1:R:01'>CSE-I-R-01</option>
+							<option value='CSE:1:R:02'>CSE-I-R-02</option>
+							<option value='ECE:1:R:01'>ECE-I-R-01</option>
+							<option value='EEE:1:R:01'>EEE-I-R-01</option>
+							<option value='MECH:1:R:01'>MECH-I-R-01</option>
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label for="month">Month</label>
+						<input type="month" id="month" class="form-control" value="2026-02">
+					</div>
+					<div class="col-md-3">
+						<label>&nbsp;</label>
+						<button type="button" class="btn btn-primary w-100" id="load-btn">Load Summary</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Calendar View -->
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Select Date</h3>
+				</div>
+				<div class="card-body">
+					<div class="monthly-calendar" id="calendar"></div>
+				</div>
+			</div>
+
+			<!-- Daily Attendance Details -->
+			<div class="card mt-3">
+				<div class="card-header">
+					<h3 class="card-title">Daily Attendance - <span id="selected-date">Select a date</span></h3>
+				</div>
+				<div class="card-body">
+					<div class="header-row">
+						<div class="student-id">Student ID</div>
+						<div class="student-name">Student Name</div>
+						<div class="entry-time">Entry Time (Biometric)</div>
+						<div class="exit-time">Exit Time (Biometric)</div>
+						<div style="flex:1;">Status</div>
+					</div>
+					<div id="attendance-details" class="attendance-list">
+						<div class="no-records">Select a date from the calendar to view attendance details</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Monthly Statistics -->
+			<div class="card mt-3">
+				<div class="card-header">
+					<h3 class="card-title">Monthly Statistics</h3>
+				</div>
+				<div class="card-body">
+					<div class="row">
+						<div class="col-md-3 text-center">
+							<h4 id="total-students">0</h4>
+							<p>Total Students</p>
+						</div>
+						<div class="col-md-3 text-center">
+							<h4 id="total-present" style="color: #28a745;">0</h4>
+							<p>Total Present</p>
+						</div>
+						<div class="col-md-3 text-center">
+							<h4 id="total-absent" style="color: #dc3545;">0</h4>
+							<p>Total Absent</p>
+						</div>
+						<div class="col-md-3 text-center">
+							<h4 id="avg-attendance">0%</h4>
+							<p>Average Attendance %</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- Footer -->
+	<footer class="main-footer">
+		<strong>Copyright © 2026 Institute of Aeronautical Engineering.</strong> All rights reserved.
+	</footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+<script>
+	let allAttendanceData = [];
+	let selectedDate = null;
+
+	// Generate calendar
+	function generateCalendar(year, month) {
+		const calendar = document.getElementById('calendar');
+		calendar.innerHTML = '';
+		
+		const firstDay = new Date(year, month, 1).getDay();
+		const daysInMonth = new Date(year, month + 1, 0).getDate();
+		
+		// Empty cells for days before month starts
+		for (let i = 0; i < firstDay; i++) {
+			const emptyCell = document.createElement('div');
+			emptyCell.className = 'date-cell disabled';
+			emptyCell.style.visibility = 'hidden';
+			calendar.appendChild(emptyCell);
+		}
+		
+		// Days of the month
+		for (let day = 1; day <= daysInMonth; day++) {
+			const cell = document.createElement('div');
+			cell.className = 'date-cell';
+			
+			const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+			
+			cell.innerHTML = `<div class="date-number">${day}</div><div class="date-stats"></div>`;
+			
+			// Add click handler
+			cell.addEventListener('click', () => selectDate(dateStr, cell));
+			
+			calendar.appendChild(cell);
+		}
+	}
+
+	// Select date and load attendance
+	function selectDate(dateStr, cell) {
+		selectedDate = dateStr;
+		
+		// Remove active class from all cells
+		document.querySelectorAll('.date-cell').forEach(c => c.classList.remove('active'));
+		cell.classList.add('active');
+		
+		// Update selected date display
+		const dateObj = new Date(dateStr);
+		document.getElementById('selected-date').textContent = dateObj.toLocaleDateString('en-US', { 
+			weekday: 'long', 
+			year: 'numeric', 
+			month: 'long', 
+			day: 'numeric' 
+		});
+		
+		// Load attendance for this date
+		loadDayAttendance(dateStr);
+	}
+
+	// Load attendance for a specific day
+	function loadDayAttendance(dateStr) {
+		const filteredData = allAttendanceData.filter(record => {
+			const recordDate = record.Date || record.date;
+			return recordDate === dateStr;
+		});
+		
+		const container = document.getElementById('attendance-details');
+		
+		if (filteredData.length === 0) {
+			container.innerHTML = '<div class="no-records">No attendance records for this date</div>';
+			return;
+		}
+		
+		// Group by student and show biometric data
+		const studentMap = {};
+		filteredData.forEach(record => {
+			const rfid = record.RFID || record.rfid || 'Unknown';
+			if (!studentMap[rfid]) {
+				studentMap[rfid] = {
+					rfid: rfid,
+					entries: [],
+					status: 'Present'
+				};
+			}
+			studentMap[rfid].entries.push({
+				time: record.Time || record.time || 'N/A',
+				type: 'Entry' // Could be enhanced with actual entry/exit differentiation
+			});
+		});
+		
+		// Render attendance rows
+		container.innerHTML = '';
+		Object.values(studentMap).forEach(student => {
+			const entryTime = student.entries[0]?.time || 'N/A';
+			const exitTime = student.entries[1]?.time || 'N/A';
+			
+			const row = document.createElement('div');
+			row.className = `attendance-row ${student.status.toLowerCase()}`;
+			row.innerHTML = `
+				<div class="student-id">${student.rfid}</div>
+				<div class="student-name">Student Name</div>
+				<div class="entry-time">📍 ${entryTime}</div>
+				<div class="exit-time">📍 ${exitTime}</div>
+				<div><span class="status-badge ${student.status.toLowerCase()}">${student.status}</span></div>
+			`;
+			container.appendChild(row);
+		});
+	}
+
+	// Load summary
+	function loadSummary() {
+		const ay = document.getElementById('ay').value;
+		const section = document.getElementById('section').value;
+		const month = document.getElementById('month').value;
+		
+		// Fetch attendance data
+		fetch('/api/attendance')
+			.then(res => res.json())
+			.then(data => {
+				allAttendanceData = data;
+				
+				// Parse month
+				const [year, monthNum] = month.split('-').map(Number);
+				
+				// Generate calendar
+				generateCalendar(year, monthNum - 1);
+				
+				// Calculate statistics
+				calculateStatistics(data, month);
+			})
+			.catch(err => {
+				console.error('Error loading data:', err);
+				allAttendanceData = [];
+			});
+	}
+
+	// Calculate monthly statistics
+	function calculateStatistics(data, month) {
+		const monthStr = month + '-';
+		const monthData = data.filter(record => {
+			const recordDate = record.Date || record.date || '';
+			return recordDate.startsWith(monthStr);
+		});
+		
+		// Count unique students and attendance
+		const uniqueStudents = new Set(monthData.map(r => r.RFID || r.rfid || ''));
+		const presentDays = new Set(monthData.map(r => r.Date || r.date || ''));
+		
+		const totalStudents = uniqueStudents.size || 0;
+		const totalPresent = monthData.length || 0;
+		const totalAbsent = Math.max(0, (totalStudents * presentDays.size) - totalPresent);
+		const avgAttendance = totalStudents > 0 ? Math.round((totalPresent / (totalStudents * presentDays.size)) * 100) : 0;
+		
+		document.getElementById('total-students').textContent = totalStudents;
+		document.getElementById('total-present').textContent = totalPresent;
+		document.getElementById('total-absent').textContent = totalAbsent;
+		document.getElementById('avg-attendance').textContent = avgAttendance + '%';
+	}
+
+	// Event listeners
+	$(document).ready(function() {
+		$('.select2').select2();
+		
+		document.getElementById('load-btn').addEventListener('click', loadSummary);
+		
+		// Load initial summary
+		loadSummary();
+	});
+</script>
+</body>
+</html>

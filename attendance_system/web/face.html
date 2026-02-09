@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Face Login & Registration</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .reg-form{max-width:640px;margin:0 auto}
+    .reg-form select,.reg-form button{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ccc;font-size:16px}
+    .reg-form button{background:#2f7be4;color:white;border:none;cursor:pointer}
+    .reg-form button:hover{background:#2168c6}
+    .student-list{margin:20px 0}
+    .student-item{padding:12px;background:#f6fbff;margin:8px 0;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Face Registration Portal</div>
+    <nav>
+      <a href="/gdrive.html">🌐 Google Drive</a>
+      <a href="/" id="logout">Logout</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1>Face Login / Registration</h1>
+      <div class="reg-form">
+        <label style="font-weight:600">Select Student (58 imported)</label>
+        <select id="student-select">
+          <option value="">-- Select Student --</option>
+        </select>
+        <button id="register-btn">Register Face</button>
+        <button id="capture-btn" style="background:#10b981;margin-top:10px">Scan Face</button>
+        <div id="message" style="margin:15px 0;padding:10px;border-radius:8px;display:none"></div>
+      </div>
+
+      <h2>Registered Students</h2>
+      <div id="student-list" class="student-list"></div>
+    </section>
+  </main>
+  <script src="face.js"></script>
+</body>
+</html>

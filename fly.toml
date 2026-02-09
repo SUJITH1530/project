@@ -1,0 +1,35 @@
+app = "att"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  ATTENDANCE_FILE = "/data/attendance.csv"
+  ATTENDANCE_ADMIN3_FILE = "/data/attendance_admin3.csv"
+
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+  [[services.tcp_checks]]
+    interval = "15s"
+    timeout = "2s"
+
+[[mounts]]
+  source = "data"
+  destination = "/data"

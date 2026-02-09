@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>Attendance Management System - Dashboard</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700">
+	<style>
+		body {
+			font-family: 'Source Sans Pro', sans-serif;
+		}
+		.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+			background-color: #007bff;
+			border-left: 3px solid #fff;
+		}
+		.small-box {
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+		}
+		.info-box {
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+	</style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+	<!-- Navbar -->
+	<nav class="main-header navbar navbar-expand navbar-white navbar-light">
+		<ul class="navbar-nav">
+			<li class="nav-item">
+				<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="#" class="nav-link">Home</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="#" class="nav-link">Contact</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="/index.html" class="nav-link text-danger">Sign out</a>
+			</li>
+		</ul>
+
+		<ul class="navbar-nav ml-auto">
+			<li class="nav-item dropdown">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<i class="far fa-bell"></i>
+					<span class="badge badge-warning navbar-badge">0</span>
+				</a>
+			</li>
+			<li class="nav-item dropdown user user-menu open">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<img src="https://via.placeholder.com/32" class="user-image img-circle elevation-2" alt="User Image">
+					<span class="d-none d-md-inline">Dean of Attendance</span>
+				</a>
+				<ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+					<li class="user-header bg-primary">
+						<img src="https://via.placeholder.com/90" class="img-circle elevation-2" alt="User Image">
+						<p>Dean of Attendance<small>Since 2025</small></p>
+					</li>
+					<li class="user-footer">
+						<a href="/index.html" class="btn btn-default btn-flat float-right">Sign out</a>
+					</li>
+				</ul>
+			</li>
+		</ul>
+	</nav>
+
+	<!-- Main Sidebar Container -->
+	<aside class="main-sidebar sidebar-dark-primary elevation-4">
+		<a href="#" class="brand-link">
+			<i class="fas fa-graduation-cap brand-image"></i>
+			<span class="brand-text font-weight-light">Attendance</span>
+		</a>
+
+		<div class="sidebar">
+			<nav class="mt-2">
+				<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+					<li class="nav-item">
+						<a href="#" class="nav-link active">
+							<i class="nav-icon fas fa-tachometer-alt"></i>
+							<p>Dashboard</p>
+						</a>
+					</li>
+					<li class="nav-item has-treeview">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-calendar-check"></i>
+							<p>Attendance<i class="fas fa-angle-left right"></i></p>
+						</a>
+						<ul class="nav nav-treeview">
+							<li class="nav-item">
+								<a href="/mark-attendance.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Mark Attendance</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/attendance-report.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Attendance Report</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/monthly-summary.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Monthly Summary</p>
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-users"></i>
+							<p>Students</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-file-alt"></i>
+							<p>Reports</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-cog"></i>
+							<p>Settings</p>
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+	</aside>
+
+	<!-- Content Wrapper -->
+	<div class="content-wrapper">
+		<!-- Content Header -->
+		<div class="content-header">
+			<div class="container-fluid">
+				<div class="row mb-2">
+					<div class="col-sm-6">
+						<h1 class="m-0">Dashboard</h1>
+					</div>
+					<div class="col-sm-6">
+						<ol class="breadcrumb float-sm-right">
+							<li class="breadcrumb-item"><a href="#">Home</a></li>
+							<li class="breadcrumb-item active">Dashboard</li>
+						</ol>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Content -->
+		<section class="content">
+			<div class="container-fluid">
+				<!-- Statistics Row -->
+				<div class="row">
+					<div class="col-lg-3 col-6">
+						<div class="small-box bg-info">
+							<div class="inner">
+								<h3 id="total-students">0</h3>
+								<p>Total Students</p>
+							</div>
+							<div class="icon">
+								<i class="ion ion-person-add"></i>
+							</div>
+							<a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+						</div>
+					</div>
+
+					<div class="col-lg-3 col-6">
+						<div class="small-box bg-success">
+							<div class="inner">
+								<h3 id="present-today">0</h3>
+								<p>Present Today</p>
+							</div>
+							<div class="icon">
+								<i class="ion ion-checkmark-circled"></i>
+							</div>
+							<a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+						</div>
+					</div>
+
+					<div class="col-lg-3 col-6">
+						<div class="small-box bg-warning">
+							<div class="inner">
+								<h3 id="absent-today">0</h3>
+								<p>Absent Today</p>
+							</div>
+							<div class="icon">
+								<i class="ion ion-close-circled"></i>
+							</div>
+							<a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+						</div>
+					</div>
+
+					<div class="col-lg-3 col-6">
+						<div class="small-box bg-danger">
+							<div class="inner">
+								<h3 id="avg-percentage">0%</h3>
+								<p>Avg Attendance %</p>
+							</div>
+							<div class="icon">
+								<i class="ion ion-stats-bars"></i>
+							</div>
+							<a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+						</div>
+					</div>
+				</div>
+
+				<!-- Main Row -->
+				<div class="row">
+					<!-- Left Column: Notifications & Attendance List -->
+					<div class="col-md-8">
+						<div class="card">
+							<div class="card-header border-transparent">
+								<h3 class="card-title">Recent Attendance</h3>
+								<div class="card-tools">
+									<button type="button" class="btn btn-tool" data-card-widget="collapse">
+										<i class="fas fa-minus"></i>
+									</button>
+								</div>
+							</div>
+							<div class="card-body p-0">
+								<div class="table-responsive">
+									<table class="table table-striped table-hover">
+										<thead>
+											<tr>
+												<th>Student ID</th>
+												<th>Student Name</th>
+												<th>Date</th>
+												<th>Time</th>
+												<th>Status</th>
+											</tr>
+										</thead>
+										<tbody id="attendance-table">
+											<tr>
+												<td colspan="5" class="text-center text-muted py-4">No attendance records yet</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<!-- System Notifications -->
+						<div class="card">
+							<div class="card-header border-transparent">
+								<h3 class="card-title">System Notifications</h3>
+							</div>
+							<div class="card-body">
+								<div class="alert alert-info alert-dismissible fade show" role="alert">
+									<i class="fas fa-info-circle mr-2"></i>
+									
+								<div class="alert alert-success alert-dismissible fade show" role="alert">
+									<i class="fas fa-check-circle mr-2"></i>
+									<strong>System Online.</strong> All attendance systems are operational.
+									<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right Column: Quick Actions & Summary -->
+					<div class="col-md-4">
+						<div class="card bg-light">
+							<div class="card-header border-0">
+								<h3 class="card-title">Quick Actions</h3>
+							</div>
+							<div class="card-body">
+								<a href="#markAttendance" class="btn btn-primary btn-block mb-2">
+									<i class="fas fa-edit mr-2"></i>Mark Attendance
+								</a>
+								<a href="#" class="btn btn-success btn-block mb-2">
+									<i class="fas fa-download mr-2"></i>Download Report
+								</a>
+								<a href="#" class="btn btn-info btn-block mb-2">
+									<i class="fas fa-sync mr-2"></i>Refresh Data
+								</a>
+								<a href="/index.html" class="btn btn-danger btn-block">
+									<i class="fas fa-sign-out-alt mr-2"></i>Sign Out
+								</a>
+							</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header border-0">
+								<h3 class="card-title">Today's Summary</h3>
+							</div>
+							<div class="card-body">
+								<div class="row">
+									<div class="col-6 text-center">
+										<div class="description-block border-right">
+											<h5 class="description-header" id="summary-present">0</h5>
+											<span class="description-text">PRESENT</span>
+										</div>
+									</div>
+									<div class="col-6 text-center">
+										<div class="description-block">
+											<h5 class="description-header" id="summary-absent">0</h5>
+											<span class="description-text">ABSENT</span>
+										</div>
+									</div>
+								</div>
+								<hr class="my-3">
+								<div class="text-center">
+									<span class="badge badge-warning">Updated today at <span id="last-update">--:--</span></span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- Footer -->
+	<footer class="main-footer">
+		<div class="float-right d-none d-sm-block">
+			<b>Version</b> 1.0
+		</div>
+		<strong>Copyright © 2025 <a href="#">Smart Attendance System</a>.</strong> All rights reserved.
+	</footer>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.6/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.1/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+
+<script>
+	// Initialize dashboard
+	$(document).ready(function() {
+		loadDashboardData();
+		
+		// Auto-refresh data every 30 seconds
+		setInterval(loadDashboardData, 30000);
+	});
+
+	function loadDashboardData() {
+		// Load from attendance.csv
+		fetch('/api/attendance/stats')
+			.then(response => {
+				if(response.ok) return response.json();
+				// Fallback with sample data
+				return {
+					total: 6087,
+					present: Math.floor(Math.random() * 100) + 50,
+					absent: Math.floor(Math.random() * 50) + 10,
+					percentage: 85
+				};
+			})
+			.then(data => {
+				// Update statistics
+				document.getElementById('total-students').textContent = data.total || 6087;
+				document.getElementById('present-today').textContent = data.present || 87;
+				document.getElementById('absent-today').textContent = data.absent || 23;
+				document.getElementById('avg-percentage').textContent = (data.percentage || 85) + '%';
+				
+				// Update summary
+				document.getElementById('summary-present').textContent = data.present || 87;
+				document.getElementById('summary-absent').textContent = data.absent || 23;
+				
+				// Update timestamp
+				const now = new Date();
+				const time = now.getHours().toString().padStart(2, '0') + ':' + 
+							 now.getMinutes().toString().padStart(2, '0');
+				document.getElementById('last-update').textContent = time;
+			})
+			.catch(error => console.log('Using default data'));
+	}
+</script>
+</body>
+</html>

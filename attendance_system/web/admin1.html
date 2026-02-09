@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Attendance Management - Admin1</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .stat-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .stat-card .value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+    .filter-bar {
+      background: #f6fbff;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 8px 12px;
+      border: 1px solid #cfe0f7;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .filter-bar button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #2f7be4;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-bar button:hover {
+      background: #2168c6;
+    }
+    .btn-success {
+      background: #10b981 !important;
+    }
+    .btn-success:hover {
+      background: #059669 !important;
+    }
+    .btn-danger {
+      background: #ef4444 !important;
+    }
+    .btn-danger:hover {
+      background: #dc2626 !important;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #0a3a6b;
+      margin: 24px 0 12px;
+    }
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .student-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .student-card h4 {
+      margin: 0 0 8px;
+      color: #0a3a6b;
+    }
+    .student-card p {
+      margin: 4px 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .delete-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      background: #ef4444;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .delete-btn:hover {
+      background: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SAMVIDHA · College Attendance Management</div>
+    <nav>
+      <a href="#">Dashboard</a>
+      <a href="#">Reports</a>
+      <a href="/gdrive.html">🌐 Google Drive</a>
+      <a href="#" id="logout">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>Admin Dashboard - College Attendance System</h1>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Attendance</h3>
+          <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <h3>Today's Attendance</h3>
+          <div class="value" id="stat-today">0</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <h3>Unique Students</h3>
+          <div class="value" id="stat-unique">0</div>
+        </div>
+      </div>
+
+      <div class="section-title">Mark Attendance (Face Recognition)</div>
+      <div class="form row">
+        <input id="rfid" placeholder="Enter RFID Number" />
+        <button id="start" class="btn-success">Start Face Recognition</button>
+      </div>
+
+      <div class="section-title">Attendance Filters & Export</div>
+      <div class="filter-bar">
+        <input type="date" id="start-date" placeholder="Start Date" />
+        <input type="date" id="end-date" placeholder="End Date" />
+        <input type="text" id="filter-rfid" placeholder="Filter by RFID" />
+        <button id="apply-filter">Apply Filter</button>
+        <button id="clear-filter" class="btn-danger">Clear</button>
+        <button id="export-btn" class="btn-success">Export CSV</button>
+      </div>
+
+      <div class="section-title">Attendance Records</div>
+      <table id="grid" class="grid">
+        <thead>
+          <tr><th>RFID</th><th>Date</th><th>Time</th><th>Action</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="section-title">Student Summary</div>
+      <div id="student-grid" class="student-grid"></div>
+    </section>
+  </main>
+
+  <script src="admin1.js"></script>
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>Mark Attendance - Attendance System</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700">
+	<style>
+		body {
+			font-family: 'Source Sans Pro', sans-serif;
+		}
+		.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+			background-color: #007bff;
+			border-left: 3px solid #fff;
+		}
+		.filter-card {
+			background: #fff;
+			padding: 20px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+		.info-row {
+			display: flex;
+			padding: 12px 0;
+			border-bottom: 1px solid #eee;
+			align-items: center;
+		}
+		.info-row label {
+			font-weight: 600;
+			min-width: 200px;
+			color: #555;
+		}
+		.info-row span {
+			color: #333;
+		}
+		.students-section {
+			background: #fff;
+			padding: 20px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+		.student-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 12px;
+			margin: 20px 0;
+		}
+		.student-checkbox {
+			display: flex;
+			align-items: center;
+			padding: 10px 12px;
+			background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+			border-radius: 4px;
+			cursor: pointer;
+			transition: all 0.3s;
+			border: 2px solid transparent;
+		}
+		.student-checkbox:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+		}
+		.student-checkbox input {
+			margin-right: 8px;
+			cursor: pointer;
+			width: 18px;
+			height: 18px;
+		}
+		.student-checkbox label {
+			margin: 0;
+			cursor: pointer;
+			font-weight: 600;
+			color: #fff;
+		}
+		.student-checkbox input:checked {
+			accent-color: #28a745;
+		}
+		.student-checkbox input:checked ~ label {
+			text-decoration: underline;
+		}
+		.form-section {
+			background: #fff;
+			padding: 20px;
+			border-radius: 5px;
+			margin-bottom: 20px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+		}
+		.form-section label {
+			font-weight: 600;
+			color: #555;
+			margin-bottom: 8px;
+		}
+		.form-section textarea {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-family: 'Source Sans Pro', sans-serif;
+			resize: vertical;
+			min-height: 100px;
+		}
+		.btn-check-all {
+			background: #84fab0;
+			color: #fff;
+			border: none;
+			padding: 10px 20px;
+			border-radius: 4px;
+			font-weight: 600;
+			cursor: pointer;
+			margin-bottom: 15px;
+		}
+		.btn-check-all:hover {
+			background: #5fd98e;
+		}
+		.btn-submit {
+			background: #007bff;
+			color: #fff;
+			border: none;
+			padding: 12px 30px;
+			border-radius: 4px;
+			font-weight: 600;
+			cursor: pointer;
+			font-size: 16px;
+		}
+		.btn-submit:hover {
+			background: #0056b3;
+		}
+		.no-students {
+			text-align: center;
+			padding: 30px;
+			color: #999;
+		}
+		.file-input-wrapper {
+			position: relative;
+			display: inline-block;
+		}
+		.file-input-wrapper input[type="file"] {
+			position: absolute;
+			opacity: 0;
+			width: 0;
+			height: 0;
+		}
+		.file-label {
+			display: inline-block;
+			padding: 10px 15px;
+			background: #28a745;
+			color: #fff;
+			border-radius: 4px;
+			cursor: pointer;
+			font-weight: 600;
+		}
+		.file-label:hover {
+			background: #218838;
+		}
+		.file-name {
+			margin-left: 10px;
+			color: #666;
+		}
+	</style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+	<!-- Navbar -->
+	<nav class="main-header navbar navbar-expand navbar-white navbar-light">
+		<ul class="navbar-nav">
+			<li class="nav-item">
+				<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="/attendance.html" class="nav-link">Home</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="#" class="nav-link">Contact</a>
+			</li>
+			<li class="nav-item d-none d-sm-inline-block">
+				<a href="/index.html" class="nav-link text-danger">Sign out</a>
+			</li>
+		</ul>
+
+		<ul class="navbar-nav ml-auto">
+			<li class="nav-item dropdown">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<i class="far fa-bell"></i>
+					<span class="badge badge-warning navbar-badge">0</span>
+				</a>
+			</li>
+			<li class="nav-item dropdown user user-menu open">
+				<a class="nav-link" data-toggle="dropdown" href="#">
+					<img src="https://via.placeholder.com/32" class="user-image img-circle elevation-2" alt="User Image">
+					<span class="d-none d-md-inline">Dean of Attendance/span>
+				</a>
+				<ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+					<li class="user-header bg-primary">
+						<img src="https://via.placeholder.com/90" class="img-circle elevation-2" alt="User Image">
+						<p>Dr. J MOHAN<small>Faculty Member</small></p>
+					</li>
+					<li class="user-footer">
+						<a href="/index.html" class="btn btn-default btn-flat float-right">Sign out</a>
+					</li>
+				</ul>
+			</li>
+		</ul>
+	</nav>
+
+	<!-- Main Sidebar Container -->
+	<aside class="main-sidebar sidebar-dark-primary elevation-4">
+		<a href="#" class="brand-link">
+			<i class="fas fa-graduation-cap brand-image"></i>
+			<span class="brand-text font-weight-light">Attendance</span>
+		</a>
+
+		<div class="sidebar">
+			<nav class="mt-2">
+				<ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+					<li class="nav-item">
+						<a href="/attendance.html" class="nav-link">
+							<i class="nav-icon fas fa-tachometer-alt"></i>
+							<p>Dashboard</p>
+						</a>
+					</li>
+					<li class="nav-item has-treeview menu-open">
+						<a href="#" class="nav-link active">
+							<i class="nav-icon fas fa-calendar-check"></i>
+							<p>Attendance<i class="fas fa-angle-left right"></i></p>
+						</a>
+						<ul class="nav nav-treeview">
+							<li class="nav-item">
+								<a href="/mark-attendance.html" class="nav-link active">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Mark Attendance</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/attendance-report.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Attendance Report</p>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="/monthly-summary.html" class="nav-link">
+									<i class="far fa-circle nav-icon"></i>
+									<p>Monthly Summary</p>
+								</a>
+							</li>
+						</ul>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-users"></i>
+							<p>Students</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-file-alt"></i>
+							<p>Reports</p>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="#" class="nav-link">
+							<i class="nav-icon fas fa-cog"></i>
+							<p>Settings</p>
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+	</aside>
+
+	<!-- Content Wrapper -->
+	<div class="content-wrapper">
+		<section class="content-header">
+			<div class="container-fluid">
+				<div class="row mb-2">
+					<div class="col-sm-6"><h1>Mark Attendance</h1></div>
+					<div class="col-sm-6">
+						<ol class="breadcrumb float-sm-right">
+							<li class="breadcrumb-item"><a href="/attendance.html">Home</a></li>
+							<li class="breadcrumb-item active">Class Attendance Mark</li>
+						</ol>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="content">
+			<div class="container-fluid">
+				<!-- Filter Section -->
+				<div class="filter-card">
+					<h5 style="margin-bottom: 20px; font-weight: 700; color: #333;">ACCELERATED STUDENT ATTENDANCE-SHEET</h5>
+					
+					<div class="row">
+						<div class="col-md-2">
+							<label for="ay">Academic Year</label>
+							<select id="ay" class="form-control select2">
+								<option value="">Select</option>
+								<option value="2025-26">2025-26</option>
+								<option value="2024-25">2024-25</option>
+								<option value="2023-24">2023-24</option>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label for="branch">Branch</label>
+							<select id="branch" class="form-control select2">
+								<option value="">Select Branch</option>
+								<option value="ECE">Electronics & Communication</option>
+								<option value="CSE">Computer Science</option>
+								<option value="EEE">Electrical Engineering</option>
+								<option value="MECH">Mechanical Engineering</option>
+								<option value="CIVIL">Civil Engineering</option>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label for="sem">Semester</label>
+							<select id="sem" class="form-control select2">
+								<option value="">Select Sem</option>
+								<option value="1">I</option>
+								<option value="2">II</option>
+								<option value="3">III</option>
+								<option value="4">IV</option>
+								<option value="5">V</option>
+								<option value="6">VI</option>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label for="section">Section</label>
+							<select id="section" class="form-control select2">
+								<option value="">Select Section</option>
+								<option value="A">A</option>
+								<option value="B">B</option>
+								<option value="C">D</option>
+                                <option value="D">E</option>
+                                <option value="E">F</option>
+                                <option value="F">G</option>
+
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label for="subject">Subject</label>
+							<select id="subject" class="form-control select2">
+								<option value="">Select Subject</option>
+								<option value="AECD30">AECD30 -VLSI </option> 
+                                <option value="AECD31">AECD31 - Digital Signal and Image Processing</option>
+                                <option value="AECD34">AECD34 - Digital Design Through VHDL</option>
+                                <option value="AECD40">AECD40 - Digital Signal Processors and Architectures</option>
+                                <option value="ACAD20">ACAD20 - Machine Learning Techniques and Practices</option>
+                                <option value="AECD44">AECD44 - VLSI Design Laboratory</option>
+                                <option value="AECD45">AECD45 - Digital Signal and Image Processing Laboratory</option>
+                                <option value="ACSD44">ACSD44 - AI Specialist</option>
+                                <option value="ACSD45">ACSD45 - Engineering Development Project</option>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label for="period">Period</label>
+							<select id="period" class="form-control select2">
+								<option value="">Select Period</option>
+								<option value="1">1</option>
+								<option value="2">2</option>
+								<option value="3">3</option>
+								<option value="4">4</option>
+								<option value="5">5</option>
+								<option value="6">6</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="row mt-3">
+						<div class="col-md-3">
+							<label for="date">Date</label>
+							<input type="date" id="date" class="form-control">
+						</div>
+						<div class="col-md-12 mt-3">
+							<button type="button" class="btn btn-primary" id="load-btn">Get</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Class Info Section -->
+				<div class="form-section" style="display:none;" id="class-info-section">
+					<h5 style="margin-bottom: 20px; font-weight: 700; color: #333;">CLASS ATTENDANCE MARK</h5>
+					
+					<div class="info-row">
+						<label>Date</label>
+						<span id="info-date">-</span>
+						<label style="margin-left: auto;">Branch</label>
+						<span id="info-branch">-</span>
+					</div>
+					<div class="info-row">
+						<label>Course</label>
+						<span id="info-course">-</span>
+						<label style="margin-left: auto;">Period</label>
+						<span id="info-period">-</span>
+					</div>
+					<div class="info-row" style="border-bottom: none;">
+						<label>Total Registered Students</label>
+						<span id="info-students">0</span>
+					</div>
+				</div>
+
+				<!-- Topics & Remarks -->
+				<div class="form-section" style="display:none;" id="details-section">
+					<div class="row">
+						<div class="col-md-6">
+							<label>Topics Covered</label>
+							<textarea id="topics" placeholder="Enter topics covered in this class"></textarea>
+						</div>
+						<div class="col-md-6">
+							<label>Remarks</label>
+							<textarea id="remarks" placeholder="Enter any remarks"></textarea>
+						</div>
+					</div>
+
+					<div class="row mt-3">
+						<div class="col-md-6">
+							<label>PPT</label>
+							<div class="file-input-wrapper">
+								<input type="file" id="ppt" accept=".pptx,.ppt,.pdf">
+								<label for="ppt" class="file-label">Choose File</label>
+								<span class="file-name" id="file-name">No file chosen</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Students Section -->
+				<div class="students-section" style="display:none;" id="students-section">
+					<div style="display: flex; justify-content: space-between; align-items: center;">
+						<h5 style="margin: 0; font-weight: 700; color: #333;">Student Attendance - Check Absentees</h5>
+						<button type="button" class="btn-check-all" id="check-all-btn">✓ Check_All</button>
+					</div>
+					<div class="student-grid" id="students-grid">
+						<!-- Students will be populated here -->
+					</div>
+					<div class="no-students" id="no-students">Load data to see registered students</div>
+				</div>
+
+				<!-- Submit Button -->
+				<div style="display:none;" id="submit-section">
+					<button type="button" class="btn-submit" id="submit-btn">Submit</button>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- Footer -->
+	<footer class="main-footer">
+		<strong>Copyright © 2026 Institute of Aeronautical Engineering.</strong> All rights reserved.
+	</footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.1/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+<script>
+	let studentsData = [];
+	const dummyStudents = [
+		'23951A04B2','23951A04B9','23951A04C0','23951A04C4','23951A04D2','23951A04F0','23951A04F4','23951A04F7','23951A04G1',
+'23951A04H2','23951A04H3','23951A04H6','23951A04H7','23951A04J0','23951A04J5','23951A04J8','23951A04K5','23951A04K6',
+'23951A04K7','23951A04K8','23951A04L4','23951A04L6','23951A04L7','23951A04L8','23951A04L9','23951A04M0','23951A04M3',
+'23951A04M5','23951A04M6','23951A04M8','23951A04M9','23951A04N1','23951A04N3','23951A04N6','23951A04N8','23951A04N9',
+'23951A04P0','23951A04P1','23951A04P2','23951A04P3','23951A04P4','23951A04P5','23951A04P6','23951A04P8','23951A04Q0',
+'23951A04Q2','23951A04Q3','23951A04Q7','23951A04Q9','23951A04R3','23951A04R4','23951A04R5','23951A04R6','23951A04R7',
+'24955A0419','24955A0422','24955A0423','24955A0425'
+
+	];
+
+	$(document).ready(function() {
+		$('.select2').select2();
+
+		// File input change
+		document.getElementById('ppt').addEventListener('change', function() {
+			const fileName = this.files[0] ? this.files[0].name : 'No file chosen';
+			document.getElementById('file-name').textContent = fileName;
+		});
+
+		// Load button
+		document.getElementById('load-btn').addEventListener('click', function() {
+			const ay = document.getElementById('ay').value;
+			const branch = document.getElementById('branch').value;
+			const sem = document.getElementById('sem').value;
+			const section = document.getElementById('section').value;
+			const subject = document.getElementById('subject').value;
+			const period = document.getElementById('period').value;
+			const date = document.getElementById('date').value;
+
+			if (!ay || !branch || !sem || !section || !subject || !period || !date) {
+				alert('Please select all required fields');
+				return;
+			}
+
+			// Show sections
+			document.getElementById('class-info-section').style.display = 'block';
+			document.getElementById('details-section').style.display = 'block';
+			document.getElementById('students-section').style.display = 'block';
+			document.getElementById('submit-section').style.display = 'block';
+
+			// Update class info
+			document.getElementById('info-date').textContent = date;
+			document.getElementById('info-branch').textContent = branch;
+			document.getElementById('info-course').textContent = subject;
+			document.getElementById('info-period').textContent = 'Period ' + period;
+			document.getElementById('info-students').textContent = dummyStudents.length;
+
+			// Load students
+			loadStudents();
+		});
+
+		// Check All
+		document.getElementById('check-all-btn').addEventListener('click', function() {
+			const checkboxes = document.querySelectorAll('.student-checkbox input');
+			const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+			
+			checkboxes.forEach(cb => {
+				cb.checked = !allChecked;
+			});
+		});
+
+		// Submit
+		document.getElementById('submit-btn').addEventListener('click', function() {
+			const checked = document.querySelectorAll('.student-checkbox input:checked');
+			const presentStudents = Array.from(checked).map(cb => cb.value);
+			const absentStudents = dummyStudents.filter(s => !presentStudents.includes(s));
+
+			const data = {
+				date: document.getElementById('date').value,
+				section: document.getElementById('section').value,
+				subject: document.getElementById('subject').value,
+				topics: document.getElementById('topics').value,
+				remarks: document.getElementById('remarks').value,
+				presentStudents: presentStudents,
+				absentStudents: absentStudents
+			};
+
+			// Submit to backend
+			fetch('/api/attendance/class-submit', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify(data)
+			})
+			.then(res => res.json())
+			.then(result => {
+				if (result.ok) {
+					// Show success modal with attendance confirmation
+					showSuccessModal(result.present, result.absent);
+				} else {
+					alert('Error: ' + (result.error || 'Failed to submit attendance'));
+				}
+			})
+			.catch(err => {
+				console.error('Error:', err);
+				alert('Error submitting attendance: ' + err.message);
+			});
+		});
+	});
+
+	function loadStudents() {
+		const grid = document.getElementById('students-grid');
+		const noStudents = document.getElementById('no-students');
+
+		grid.innerHTML = '';
+		noStudents.style.display = 'none';
+
+		dummyStudents.forEach(student => {
+			const div = document.createElement('div');
+			div.className = 'student-checkbox';
+			div.innerHTML = `
+				<input type="checkbox" id="student-${student}" value="${student}">
+				<label for="student-${student}">${student}</label>
+			`;
+			grid.appendChild(div);
+		});
+	}
+
+	function showSuccessModal(present, absent) {
+		// Create modal backdrop
+		const backdrop = document.createElement('div');
+		backdrop.style.cssText = `
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			z-index: 9999;
+		`;
+
+		// Create modal content
+		const modal = document.createElement('div');
+		modal.style.cssText = `
+			background: white;
+			padding: 30px;
+			border-radius: 8px;
+			text-align: center;
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+			max-width: 500px;
+		`;
+
+		const message = document.createElement('div');
+		message.innerHTML = `
+			<h2 style="color: #333; margin: 0 0 20px 0;">Attendance submitted!</h2>
+			<p style="font-size: 18px; color: #666; margin: 10px 0;">
+				<strong style="color: #28a745;">Present:</strong> <span style="font-size: 24px; color: #28a745;">${present}</span>
+			</p>
+			<p style="font-size: 18px; color: #666; margin: 10px 0;">
+				<strong style="color: #dc3545;">Absent:</strong> <span style="font-size: 24px; color: #dc3545;">${absent}</span>
+			</p>
+		`;
+
+		const okButton = document.createElement('button');
+		okButton.textContent = 'OK';
+		okButton.style.cssText = `
+			background: #00bcd4;
+			color: white;
+			border: none;
+			padding: 10px 40px;
+			border-radius: 25px;
+			font-size: 16px;
+			font-weight: 600;
+			cursor: pointer;
+			margin-top: 20px;
+			transition: background 0.3s;
+		`;
+
+		okButton.onmouseover = () => okButton.style.background = '#0097a7';
+		okButton.onmouseout = () => okButton.style.background = '#00bcd4';
+
+		okButton.addEventListener('click', () => {
+			backdrop.remove();
+			// Optionally reset the form or redirect
+			// window.location.reload();
+		});
+
+		modal.appendChild(message);
+		modal.appendChild(okButton);
+		backdrop.appendChild(modal);
+		document.body.appendChild(backdrop);
+	}
+</script>
+</body>
+</html>

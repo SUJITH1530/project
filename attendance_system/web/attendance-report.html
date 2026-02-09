@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>Monthly Attendance - Attendance System</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700">
+	<style>
+		body {
+			font-family: 'Source Sans Pro', sans-serif;
+			background-color: #f4f6f9;
+			margin: 0;
+			padding: 0;
+		}
+		.top-header {
+			background: #fff;
+			border-bottom: 3px solid #00c0ef;
+			padding: 10px 20px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		}
+		.top-header .left-nav {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+		.top-header .hamburger {
+			font-size: 20px;
+			cursor: pointer;
+			color: #333;
+		}
+		.top-header nav a {
+			color: #333;
+			text-decoration: none;
+			font-weight: 400;
+			margin: 0 15px;
+		}
+		.top-header nav a.sign-out {
+			color: #dc3545;
+			font-weight: 600;
+		}
+		.top-header .right-nav {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+		.notification-bell {
+			position: relative;
+			font-size: 18px;
+			color: #333;
+			cursor: pointer;
+		}
+		.notification-bell .badge {
+			position: absolute;
+			top: -8px;
+			right: -8px;
+			background: #ffc107;
+			color: #000;
+			border-radius: 10px;
+			padding: 2px 6px;
+			font-size: 11px;
+			font-weight: bold;
+		}
+		.user-info {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.user-info img {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			background: #ddd;
+		}
+		.user-info span {
+			font-weight: 600;
+			color: #333;
+		}
+		.content-wrapper {
+			padding: 30px 20px;
+			min-height: calc(100vh - 150px);
+		}
+		.page-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 25px;
+			padding-bottom: 15px;
+			border-bottom: 2px solid #00c0ef;
+		}
+		.page-header h1 {
+			font-size: 28px;
+			font-weight: 400;
+			color: #333;
+			margin: 0;
+		}
+		.breadcrumb {
+			background: none;
+			padding: 0;
+			margin: 0;
+			font-size: 14px;
+		}
+		.breadcrumb a {
+			color: #00c0ef;
+			text-decoration: none;
+		}
+		.filter-section {
+			background: #fff;
+			padding: 25px;
+			border-radius: 5px;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+			margin-bottom: 20px;
+			border-top: 3px solid #00c0ef;
+		}
+		.filter-section .form-label {
+			font-weight: 600;
+			color: #555;
+			margin-bottom: 8px;
+		}
+		.btn-ok {
+			background: #28a745;
+			color: #fff;
+			font-weight: 600;
+			padding: 10px 40px;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			margin-top: 30px;
+		}
+		.btn-ok:hover {
+			background: #218838;
+		}
+		.btn-reset {
+			background: #6c757d;
+			color: #fff;
+			font-weight: 600;
+			padding: 10px 40px;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			margin-top: 30px;
+			margin-left: 10px;
+		}
+		.btn-reset:hover {
+			background: #5a6268;
+		}
+		.btn-edit {
+			background: #17a2b8;
+			color: #fff;
+			padding: 5px 12px;
+			border: none;
+			border-radius: 3px;
+			cursor: pointer;
+			font-size: 12px;
+			margin-right: 5px;
+		}
+		.btn-edit:hover {
+			background: #138496;
+		}
+		.btn-delete {
+			background: #dc3545;
+			color: #fff;
+			padding: 5px 12px;
+			border: none;
+			border-radius: 3px;
+			cursor: pointer;
+			font-size: 12px;
+		}
+		.btn-delete:hover {
+			background: #c82333;
+		}
+		.btn-download {
+			background: #007bff;
+			color: #fff;
+			font-weight: 600;
+			padding: 8px 20px;
+			border: none;
+			border-radius: 4px;
+			cursor: pointer;
+			margin-bottom: 15px;
+		}
+		.btn-download:hover {
+			background: #0069d9;
+		}
+		.table-section {
+			background: #fff;
+			padding: 20px;
+			border-radius: 5px;
+			box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		}
+		.table {
+			margin-bottom: 0;
+		}
+		.table thead {
+			background: #f8f9fa;
+			border-bottom: 2px solid #dee2e6;
+		}
+		.table thead th {
+			font-weight: 600;
+			color: #333;
+			padding: 12px;
+			border: 1px solid #dee2e6;
+		}
+		.table tbody td {
+			padding: 10px 12px;
+			border: 1px solid #dee2e6;
+		}
+		.table tbody tr:hover {
+			background: #f8f9fa;
+		}
+		.status-badge {
+			display: inline-block;
+			padding: 6px 12px;
+			border-radius: 20px;
+			font-weight: 600;
+			font-size: 13px;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+		.status-badge.present {
+			background: #d4edda;
+			color: #155724;
+			border: 1px solid #c3e6cb;
+		}
+		.status-badge.absent {
+			background: #f8d7da;
+			color: #721c24;
+			border: 1px solid #f5c6cb;
+		}
+		.no-data {
+			text-align: center;
+			padding: 40px;
+			color: #999;
+			font-size: 16px;
+		}
+		footer {
+			background: #fff;
+			padding: 15px 20px;
+			text-align: center;
+			color: #999;
+			font-size: 14px;
+			border-top: 1px solid #dee2e6;
+			margin-top: 30px;
+		}
+		.form-control, .select2-container--default .select2-selection--single {
+			border-radius: 4px;
+			border: 1px solid #ced4da;
+		}
+	</style>
+</head>
+<body>
+<!-- Top Header -->
+<div class="top-header">
+	<div class="left-nav">
+		<i class="fas fa-bars hamburger"></i>
+		<nav>
+			<a href="/attendance.html">Home</a>
+			<a href="#">Contact</a>
+			<a href="/index.html" class="sign-out">Sign out</a>
+		</nav>
+	</div>
+	<div class="right-nav">
+		<div class="notification-bell">
+			<i class="far fa-bell"></i>
+			<span class="badge">0</span>
+		</div>
+		<div class="user-info">
+			<img src="https://via.placeholder.com/32" alt="User Image">
+			<span>Dean of Attendance</span>
+		</div>
+	</div>
+</div>
+
+<!-- Content -->
+<div class="content-wrapper">
+	<div class="container-fluid">
+		<!-- Page Header -->
+		<div class="page-header">
+			<h1>Monthly Attendance</h1>
+			<nav class="breadcrumb">
+				<a href="/attendance.html">Home</a> / Monthly Attendance
+			</nav>
+		</div>
+
+		<!-- Filter Section -->
+		<div class="filter-section">
+			<form id="report-form">
+				<div class="row">
+					<div class="col-md-3">
+						<label for="ay" class="form-label">Academic Year</label>
+						<select id="ay" name="ay" class="form-control">
+							<option value="2025-26">2025-26</option>
+							<option value="2024-25">2024-25</option>
+							<option value="2023-24">2023-24</option>
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label for="section" class="form-label">Section</label>
+						<select id="section" name="section" class="form-control">
+									<option value="">Select Section</option>
+									<option value='3244:21A51A0502:CIVIL:1:R:01'>CIVIL-I-R-01</option>
+									<option value='3245:21A51A0502:CIVIL:1:R:02'>CIVIL-I-R-02</option>
+									<option value='3246:21A51A0502:CIVIL:2:R:01'>CIVIL-II-R-01</option>
+									<option value='3247:21A51A0502:CIVIL:2:R:02'>CIVIL-II-R-02</option>
+									<option value='3248:21A51A0502:CIVIL:3:R:01'>CIVIL-III-R-01</option>
+									<option value='3249:21A51A0502:CIVIL:3:R:02'>CIVIL-III-R-02</option>
+									<option value='3250:21A51A0502:CIVIL:4:R:01'>CIVIL-IV-R-01</option>
+									<option value='3251:21A51A0502:CIVIL:4:R:02'>CIVIL-IV-R-02</option>
+									<option value='3252:21A51A0301:EEE:1:R:01'>EEE-I-R-01</option>
+									<option value='3253:21A51A0301:EEE:1:R:02'>EEE-I-R-02</option>
+									<option value='3254:21A51A0301:EEE:1:R:03'>EEE-I-R-03</option>
+									<option value='3255:21A51A0301:EEE:2:R:01'>EEE-II-R-01</option>
+									<option value='3256:21A51A0301:EEE:2:R:02'>EEE-II-R-02</option>
+									<option value='3257:21A51A0301:EEE:2:R:03'>EEE-II-R-03</option>
+									<option value='3258:21A51A0301:EEE:3:R:01'>EEE-III-R-01</option>
+									<option value='3259:21A51A0301:EEE:3:R:02'>EEE-III-R-02</option>
+									<option value='3260:21A51A0301:EEE:3:R:03'>EEE-III-R-03</option>
+									<option value='3261:21A51A0301:EEE:4:R:01'>EEE-IV-R-01</option>
+									<option value='3262:21A51A0301:EEE:4:R:02'>EEE-IV-R-02</option>
+									<option value='3263:21A51A0301:EEE:4:R:03'>EEE-IV-R-03</option>
+									<option value='3264:21A51A0302:MECH:1:R:01'>MECH-I-R-01</option>
+									<option value='3265:21A51A0302:MECH:1:R:02'>MECH-I-R-02</option>
+									<option value='3266:21A51A0302:MECH:1:R:03'>MECH-I-R-03</option>
+									<option value='3267:21A51A0302:MECH:2:R:01'>MECH-II-R-01</option>
+									<option value='3268:21A51A0302:MECH:2:R:02'>MECH-II-R-02</option>
+									<option value='3269:21A51A0302:MECH:2:R:03'>MECH-II-R-03</option>
+									<option value='3270:21A51A0302:MECH:3:R:01'>MECH-III-R-01</option>
+									<option value='3271:21A51A0302:MECH:3:R:02'>MECH-III-R-02</option>
+									<option value='3272:21A51A0302:MECH:3:R:03'>MECH-III-R-03</option>
+									<option value='3273:21A51A0302:MECH:4:R:01'>MECH-IV-R-01</option>
+									<option value='3274:21A51A0302:MECH:4:R:02'>MECH-IV-R-02</option>
+									<option value='3275:21A51A0302:MECH:4:R:03'>MECH-IV-R-03</option>
+									<option value='3276:21A51A0401:ECE:1:R:01'>ECE-I-R-01</option>
+									<option value='3277:21A51A0401:ECE:1:R:02'>ECE-I-R-02</option>
+									<option value='3278:21A51A0401:ECE:1:R:03'>ECE-I-R-03</option>
+									<option value='3279:21A51A0401:ECE:1:R:04'>ECE-I-R-04</option>
+									<option value='3280:21A51A0401:ECE:1:R:05'>ECE-I-R-05</option>
+									<option value='3281:21A51A0401:ECE:1:R:06'>ECE-I-R-06</option>
+									<option value='3282:21A51A0401:ECE:2:R:01'>ECE-II-R-01</option>
+									<option value='3283:21A51A0401:ECE:2:R:02'>ECE-II-R-02</option>
+									<option value='3284:21A51A0401:ECE:2:R:03'>ECE-II-R-03</option>
+									<option value='3285:21A51A0401:ECE:2:R:04'>ECE-II-R-04</option>
+									<option value='3286:21A51A0401:ECE:2:R:05'>ECE-II-R-05</option>
+									<option value='3287:21A51A0401:ECE:2:R:06'>ECE-II-R-06</option>
+									<option value='3288:21A51A0401:ECE:3:R:01'>ECE-III-R-01</option>
+									<option value='3289:21A51A0401:ECE:3:R:02'>ECE-III-R-02</option>
+									<option value='3290:21A51A0401:ECE:3:R:03'>ECE-III-R-03</option>
+									<option value='3291:21A51A0401:ECE:3:R:04'>ECE-III-R-04</option>
+									<option value='3292:21A51A0401:ECE:3:R:05'>ECE-III-R-05</option>
+									<option value='3293:21A51A0401:ECE:3:R:06'>ECE-III-R-06</option>
+									<option value='3294:21A51A0401:ECE:4:R:01'>ECE-IV-R-01</option>
+									<option value='3295:21A51A0401:ECE:4:R:02'>ECE-IV-R-02</option>
+									<option value='3296:21A51A0401:ECE:4:R:03'>ECE-IV-R-03</option>
+									<option value='3297:21A51A0401:ECE:4:R:04'>ECE-IV-R-04</option>
+									<option value='3298:21A51A0401:ECE:4:R:05'>ECE-IV-R-05</option>
+									<option value='3299:21A51A0401:ECE:4:R:06'>ECE-IV-R-06</option>
+									<option value='3300:21A51A0501:CSE:1:R:01'>CSE-I-R-01</option>
+									<option value='3301:21A51A0501:CSE:1:R:02'>CSE-I-R-02</option>
+									<option value='3302:21A51A0501:CSE:1:R:03'>CSE-I-R-03</option>
+									<option value='3303:21A51A0501:CSE:1:R:04'>CSE-I-R-04</option>
+									<option value='3304:21A51A0501:CSE:1:R:05'>CSE-I-R-05</option>
+									<option value='3305:21A51A0501:CSE:1:R:06'>CSE-I-R-06</option>
+									<option value='3306:21A51A0501:CSE:1:R:07'>CSE-I-R-07</option>
+									<option value='3307:21A51A0501:CSE:1:R:08'>CSE-I-R-08</option>
+									<option value='3308:21A51A0501:CSE:1:R:09'>CSE-I-R-09</option>
+									<option value='3309:21A51A0501:CSE:1:R:10'>CSE-I-R-10</option>
+									<option value='3310:21A51A0501:CSE:1:R:11'>CSE-I-R-11</option>
+									<option value='3311:21A51A0501:CSE:1:R:12'>CSE-I-R-12</option>
+									<option value='3312:21A51A0501:CSE:2:R:01'>CSE-II-R-01</option>
+									<option value='3313:21A51A0501:CSE:2:R:02'>CSE-II-R-02</option>
+									<option value='3314:21A51A0501:CSE:2:R:03'>CSE-II-R-03</option>
+									<option value='3315:21A51A0501:CSE:2:R:04'>CSE-II-R-04</option>
+									<option value='3316:21A51A0501:CSE:2:R:05'>CSE-II-R-05</option>
+									<option value='3317:21A51A0501:CSE:2:R:06'>CSE-II-R-06</option>
+									<option value='3318:21A51A0501:CSE:2:R:07'>CSE-II-R-07</option>
+									<option value='3319:21A51A0501:CSE:2:R:08'>CSE-II-R-08</option>
+									<option value='3320:21A51A0501:CSE:2:R:09'>CSE-II-R-09</option>
+									<option value='3321:21A51A0501:CSE:2:R:10'>CSE-II-R-10</option>
+									<option value='3322:21A51A0501:CSE:2:R:11'>CSE-II-R-11</option>
+									<option value='3323:21A51A0501:CSE:2:R:12'>CSE-II-R-12</option>
+									<option value='3324:21A51A0501:CSE:3:R:01'>CSE-III-R-01</option>
+									<option value='3325:21A51A0501:CSE:3:R:02'>CSE-III-R-02</option>
+									<option value='3326:21A51A0501:CSE:3:R:03'>CSE-III-R-03</option>
+									<option value='3327:21A51A0501:CSE:3:R:04'>CSE-III-R-04</option>
+									<option value='3328:21A51A0501:CSE:3:R:05'>CSE-III-R-05</option>
+									<option value='3329:21A51A0501:CSE:3:R:06'>CSE-III-R-06</option>
+									<option value='3330:21A51A0501:CSE:3:R:07'>CSE-III-R-07</option>
+									<option value='3331:21A51A0501:CSE:3:R:08'>CSE-III-R-08</option>
+									<option value='3332:21A51A0501:CSE:3:R:09'>CSE-III-R-09</option>
+									<option value='3333:21A51A0501:CSE:3:R:10'>CSE-III-R-10</option>
+									<option value='3334:21A51A0501:CSE:3:R:11'>CSE-III-R-11</option>
+									<option value='3335:21A51A0501:CSE:3:R:12'>CSE-III-R-12</option>
+									<option value='3336:21A51A0501:CSE:4:R:01'>CSE-IV-R-01</option>
+									<option value='3337:21A51A0501:CSE:4:R:02'>CSE-IV-R-02</option>
+									<option value='3338:21A51A0501:CSE:4:R:03'>CSE-IV-R-03</option>
+									<option value='3339:21A51A0501:CSE:4:R:04'>CSE-IV-R-04</option>
+									<option value='3340:21A51A0501:CSE:4:R:05'>CSE-IV-R-05</option>
+									<option value='3341:21A51A0501:CSE:4:R:06'>CSE-IV-R-06</option>
+									<option value='3342:21A51A0501:CSE:4:R:07'>CSE-IV-R-07</option>
+									<option value='3343:21A51A0501:CSE:4:R:08'>CSE-IV-R-08</option>
+									<option value='3344:21A51A0501:CSE:4:R:09'>CSE-IV-R-09</option>
+									<option value='3345:21A51A0501:CSE:4:R:10'>CSE-IV-R-10</option>
+									<option value='3346:21A51A0501:CSE:4:R:11'>CSE-IV-R-11</option>
+									<option value='3347:21A51A0501:CSE:4:R:12'>CSE-IV-R-12</option>
+									<option value='3348:21A51A0504:IT:1:R:01'>IT-I-R-01</option>
+									<option value='3349:21A51A0504:IT:1:R:02'>IT-I-R-02</option>
+									<option value='3350:21A51A0504:IT:1:R:03'>IT-I-R-03</option>
+									<option value='3351:21A51A0504:IT:2:R:01'>IT-II-R-01</option>
+									<option value='3352:21A51A0504:IT:2:R:02'>IT-II-R-02</option>
+									<option value='3353:21A51A0504:IT:2:R:03'>IT-II-R-03</option>
+									<option value='3354:21A51A0504:IT:3:R:01'>IT-III-R-01</option>
+									<option value='3355:21A51A0504:IT:3:R:02'>IT-III-R-02</option>
+									<option value='3356:21A51A0504:IT:3:R:03'>IT-III-R-03</option>
+									<option value='3357:21A51A0504:IT:4:R:01'>IT-IV-R-01</option>
+									<option value='3358:21A51A0504:IT:4:R:02'>IT-IV-R-02</option>
+									<option value='3359:21A51A0504:IT:4:R:03'>IT-IV-R-03</option>
+									<option value='3360:21A51A0533:AERO:1:R:01'>AERO-I-R-01</option>
+									<option value='3361:21A51A0533:AERO:2:R:01'>AERO-II-R-01</option>
+									<option value='3362:21A51A0533:AERO:3:R:01'>AERO-III-R-01</option>
+									<option value='3363:21A51A0533:AERO:4:R:01'>AERO-IV-R-01</option>
+									<option value='3364:21A51A6701:AIML:1:R:01'>AIML-I-R-01</option>
+									<option value='3365:21A51A6701:AIML:1:R:02'>AIML-I-R-02</option>
+									<option value='3366:21A51A6701:AIML:1:R:03'>AIML-I-R-03</option>
+									<option value='3367:21A51A6701:AIML:2:R:01'>AIML-II-R-01</option>
+									<option value='3368:21A51A6701:AIML:2:R:02'>AIML-II-R-02</option>
+									<option value='3369:21A51A6701:AIML:2:R:03'>AIML-II-R-03</option>
+									<option value='3370:21A51A6701:AIML:3:R:01'>AIML-III-R-01</option>
+									<option value='3371:21A51A6701:AIML:3:R:02'>AIML-III-R-02</option>
+									<option value='3372:21A51A6701:AIML:3:R:03'>AIML-III-R-03</option>
+									<option value='3373:21A51A6701:AIML:4:R:01'>AIML-IV-R-01</option>
+									<option value='3374:21A51A6701:AIML:4:R:02'>AIML-IV-R-02</option>
+									<option value='3375:21A51A6701:AIML:4:R:03'>AIML-IV-R-03</option>
+									<option value='3376:21A51A6702:DS:1:R:01'>DS-I-R-01</option>
+									<option value='3377:21A51A6702:DS:1:R:02'>DS-I-R-02</option>
+									<option value='3378:21A51A6702:DS:2:R:01'>DS-II-R-01</option>
+									<option value='3379:21A51A6702:DS:2:R:02'>DS-II-R-02</option>
+									<option value='3380:21A51A6702:DS:3:R:01'>DS-III-R-01</option>
+									<option value='3381:21A51A6702:DS:3:R:02'>DS-III-R-02</option>
+									<option value='3382:21A51A6702:DS:4:R:01'>DS-IV-R-01</option>
+									<option value='3383:21A51A6702:DS:4:R:02'>DS-IV-R-02</option>
+									<option value='3384:21A51A6703:CS:1:R:01'>CS-I-R-01</option>
+									<option value='3385:21A51A6703:CS:1:R:02'>CS-I-R-02</option>
+									<option value='3386:21A51A6703:CS:2:R:01'>CS-II-R-01</option>
+									<option value='3387:21A51A6703:CS:2:R:02'>CS-II-R-02</option>
+									<option value='3388:21A51A6703:CS:3:R:01'>CS-III-R-01</option>
+									<option value='3389:21A51A6703:CS:3:R:02'>CS-III-R-02</option>
+									<option value='3390:21A51A6703:CS:4:R:01'>CS-IV-R-01</option>
+									<option value='3391:21A51A6703:CS:4:R:02'>CS-IV-R-02</option>
+									<option value='3392:21A51A6704:CSIT:1:R:01'>CSIT-I-R-01</option>
+									<option value='3393:21A51A6704:CSIT:1:R:02'>CSIT-I-R-02</option>
+									<option value='3394:21A51A6704:CSIT:2:R:01'>CSIT-II-R-01</option>
+									<option value='3395:21A51A6704:CSIT:2:R:02'>CSIT-II-R-02</option>
+									<option value='3396:21A51A6704:CSIT:3:R:01'>CSIT-III-R-01</option>
+									<option value='3397:21A51A6704:CSIT:3:R:02'>CSIT-III-R-02</option>
+									<option value='3398:21A51A6704:CSIT:4:R:01'>CSIT-IV-R-01</option>
+									<option value='3399:21A51A6704:CSIT:4:R:02'>CSIT-IV-R-02</option>
+									<option value='3400:22A54A0501:MTECH-CSE:1:R:01'>MTECH-CSE-I-R-01</option>
+									<option value='3401:22A54A0501:MTECH-CSE:2:R:01'>MTECH-CSE-II-R-01</option>
+									<option value='3402:22A54A0301:MTECH-PS:1:R:01'>MTECH-PS-I-R-01</option>
+									<option value='3403:22A54A0301:MTECH-PS:2:R:01'>MTECH-PS-II-R-01</option>
+									<option value='3404:22A57A0101:MBA:1:R:01'>MBA-I-R-01</option>
+									<option value='3405:22A57A0101:MBA:1:R:02'>MBA-I-R-02</option>
+									<option value='3406:22A57A0101:MBA:2:R:01'>MBA-II-R-01</option>
+									<option value='3407:22A57A0101:MBA:2:R:02'>MBA-II-R-02</option>
+						</select>
+					</div>
+					<div class="col-md-2">
+						<label for="from-date" class="form-label">From Date</label>
+						<input id="from-date" name="from-date" class="form-control" type="date" placeholder="dd-mm-yyyy">
+					</div>
+					<div class="col-md-2">
+						<label for="to-date" class="form-label">To Date</label>
+						<input id="to-date" name="to-date" class="form-control" type="date" placeholder="dd-mm-yyyy">
+					</div>
+					<div class="col-md-2">
+						<button type="submit" class="btn-ok" id="apply">OK</button>					<button type="button" class="btn-reset" id="reset">Reset</button>					</div>
+				</div>
+			</form>
+		</div>
+
+		<!-- Table Section -->
+		<div class="table-section">
+			<button type="button" class="btn-download" id="button-excel">
+				<i class="fa fa-file-excel"></i> Download Excel
+			</button>
+			<table class="table table-bordered" id="report-table">
+				<thead>
+					<tr>
+						<th>RFID</th>
+						<th>Date</th>
+						<th>Time</th>
+						<th>Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody id="report-body">
+					<tr><td colspan="3" class="no-data">No data loaded</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<!-- Footer -->
+<footer>
+	Copyright © 2026 Institute of Aeronautical Engineering. All rights reserved.
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+
+<script>
+	function parseDate(value) {
+		if (!value) return null;
+		const date = new Date(value);
+		return isNaN(date.getTime()) ? null : date;
+	}
+
+	function filterByDate(rows, fromDate, toDate) {
+		return rows.filter(row => {
+			const rowDate = parseDate(row.Date || row.date);
+			if (!rowDate) {
+				// Parse as YYYY-MM-DD string directly
+				const dateStr = row.Date || row.date || '';
+				if (!dateStr) return false;
+				const [y, m, d] = dateStr.split('-').map(Number);
+				if (!y || !m || !d) return false;
+				const rowDateObj = new Date(y, m - 1, d);
+				if (fromDate && rowDateObj < fromDate) return false;
+				if (toDate && rowDateObj > toDate) return false;
+				return true;
+			}
+			if (fromDate && rowDate < fromDate) return false;
+			if (toDate && rowDate > toDate) return false;
+			return true;
+		});
+	}
+
+	function renderTable(rows) {
+		const tbody = document.getElementById('report-body');
+		tbody.innerHTML = '';
+		if (!rows.length) {
+			tbody.innerHTML = '<tr><td colspan="5" class="no-data">No data found</td></tr>';
+			return;
+		}
+
+		rows.forEach(row => {
+			const tr = document.createElement('tr');
+			const rfid = row.RFID || row.rfid || '';
+			const date = row.Date || row.date || '';
+			const time = row.Time || row.time || '';
+			const status = (row.Status || row.status || 'PRESENT').toUpperCase();
+			const statusClass = status === 'PRESENT' ? 'present' : 'absent';
+			const actionButtons = `
+				<button class="btn-edit" onclick="editAttendance('${rfid}', '${date}', '${time}', '${status}')">Edit</button>
+				<button class="btn-delete" onclick="deleteAttendance('${rfid}', '${date}')">Delete</button>
+			`;
+			tr.innerHTML = `<td>${rfid}</td><td>${date}</td><td>${time}</td><td><span class="status-badge ${statusClass}">${status}</span></td><td>${actionButtons}</td>`;
+			tbody.appendChild(tr);
+		});
+	}
+
+	function loadReport() {
+		fetch('/api/attendance')
+			.then(res => res.json())
+			.then(rows => {
+				console.log('Fetched rows:', rows);
+				const fromDateVal = document.getElementById('from-date').value;
+				const toDateVal = document.getElementById('to-date').value;
+				
+				let fromDate = null;
+				let toDate = null;
+				
+				if (fromDateVal) {
+					fromDate = new Date(fromDateVal);
+					fromDate.setHours(0, 0, 0, 0);
+				}
+				if (toDateVal) {
+					toDate = new Date(toDateVal);
+					toDate.setHours(23, 59, 59, 999);
+				}
+				
+				const filtered = filterByDate(rows, fromDate, toDate);
+				console.log('Filtered rows:', filtered);
+				renderTable(filtered);
+				
+				// If no dates selected, show all data
+				if (!fromDateVal && !toDateVal) {
+					renderTable(rows);
+				}
+			})
+			.catch(err => {
+				console.error('Error loading report:', err);
+				renderTable([]);
+			});
+	}
+	function editAttendance(rfid, date, time, status) {
+		const newStatus = prompt(`Edit attendance for ${rfid} on ${date}:\nCurrent Status: ${status}\nEnter new status (PRESENT/ABSENT):`);
+		if (!newStatus) return;
+		const statusUpper = newStatus.toUpperCase();
+		if (statusUpper !== 'PRESENT' && statusUpper !== 'ABSENT') {
+			alert('Invalid status. Please enter PRESENT or ABSENT');
+			return;
+		}
+		fetch('/api/attendance/update', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({rfid, date, time, status: statusUpper})
+		})
+		.then(res => res.json())
+		.then(result => {
+			if (result.ok) {
+				alert('✓ Attendance updated successfully');
+				loadReport();
+			} else {
+				alert('✗ Error: ' + (result.error || 'Failed to update'));
+			}
+		})
+		.catch(err => alert('Error: ' + err.message));
+	}
+
+	function deleteAttendance(rfid, date) {
+		if (!confirm(`Delete attendance record for ${rfid} on ${date}?`)) return;
+		fetch('/api/attendance/delete', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({rfid, date})
+		})
+		.then(res => res.json())
+		.then(result => {
+			if (result.ok) {
+				alert('✓ Record deleted successfully');
+				loadReport();
+			} else {
+				alert('✗ Error: ' + (result.error || 'Failed to delete'));
+			}
+		})
+		.catch(err => alert('Error: ' + err.message));
+	}
+
+	function resetFilters() {
+		document.getElementById('ay').value = '2025-26';
+		document.getElementById('section').value = '';
+		document.getElementById('from-date').value = '';
+		document.getElementById('to-date').value = '';
+		loadReport();
+	}
+	$(document).ready(function () {
+		// Set today's date as default in from-date
+		const today = new Date().toISOString().split('T')[0];
+		document.getElementById('from-date').value = today;
+		
+		document.getElementById('report-form').addEventListener('submit', function (event) {
+			event.preventDefault();
+			loadReport();
+		});
+
+		document.getElementById('reset').addEventListener('click', function () {
+			resetFilters();
+		});
+
+		document.getElementById('button-excel').addEventListener('click', function () {
+			const table = document.getElementById('report-table');
+			TableToExcel.convert(table, {
+				name: 'attendance-report.xlsx',
+				sheet: { name: 'Attendance' }
+			});
+		});
+
+		// Load data on page load
+		loadReport();
+	});
+</script>
+</body>
+</html>
