@@ -8,11 +8,3 @@ services:
     envVars:
       - key: PORT
         value: 8080
-      - key: ATTENDANCE_FILE
-        value: /data/attendance.csv
-      - key: ATTENDANCE_ADMIN3_FILE
-        value: /data/attendance_admin3.csv
-    disk:
-      name: attendance-data
-      mountPath: /data
-      sizeGB: 1
