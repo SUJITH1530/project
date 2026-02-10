@@ -102,9 +102,42 @@ def scan_faces_continuous(
     except Exception as e:
         return {"ok": False, "error": f"Error training recognizer: {e}"}
 
-    cap = cv2.VideoCapture(camera_index)
-    if not cap.isOpened():
-        return {"ok": False, "error": "Cannot access camera"}
+    # Try to open camera with fallback to other indices
+    cap = None
+    tried_indices = []
+    
+    for idx in [camera_index, 0, 1, 2]:
+        if idx in tried_indices:
+            continue
+        tried_indices.append(idx)
+        
+        print(f"Trying camera index {idx}...")
+        cap = cv2.VideoCapture(idx)
+        
+        if cap.isOpened():
+            # Test if we can actually read from it
+            ret, test_frame = cap.read()
+            if ret and test_frame is not None:
+                print(f"Camera opened successfully at index {idx}")
+                break
+            else:
+                cap.release()
+                cap = None
+        else:
+            cap = None
+    
+    if cap is None or not cap.isOpened():
+        error_msg = (
+            "Cannot access camera. Troubleshooting steps:\\n"
+            "1. Ensure camera is connected and not used by other apps\\n"
+            "2. Check camera permissions in system settings\\n"
+            "3. Try the Browser Camera Scanner instead:\\n"
+            "   → Click 'Open Browser Camera Scanner' in Admin3\\n"
+            f"\\nTried camera indices: {tried_indices}\\n"
+            "\\nFor detailed help, see CAMERA_TROUBLESHOOTING.md"
+        )
+        print(f"[ERROR] {error_msg}")
+        return {"ok": False, "error": error_msg}
 
     marked_students = []
     marked_ids_in_session = set()  # Track IDs marked in this session

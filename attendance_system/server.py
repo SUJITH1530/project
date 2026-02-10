@@ -86,9 +86,26 @@ def start_attendance():
         return jsonify({"ok": False, "error": "RFID required"}), 400
     mark_func, _, err = _import_attendance()
     if err or not mark_func:
-        return jsonify({"ok": False, "error": f"Attendance module error: {str(err)}. Make sure opencv-python is installed."}), 500
-    marked = mark_func(rfid)
-    return jsonify({"ok": marked}), 200 if marked else 500
+        error_msg = f"Attendance module error: {str(err)}. Make sure opencv-python is installed."
+        print(f"[ERROR] {error_msg}")
+        return jsonify({"ok": False, "error": error_msg}), 500
+    
+    try:
+        marked = mark_func(rfid)
+        if not marked:
+            return jsonify({
+                "ok": False, 
+                "error": "Face not recognized or attendance already marked for today. Check camera and ensure the correct RFID student face image exists in dataset folder."
+            }), 500
+        return jsonify({"ok": marked}), 200
+    except ValueError as ve:
+        error_msg = f"Dataset Issue: {str(ve)}"
+        print(f"[ERROR] {error_msg}")
+        return jsonify({"ok": False, "error": error_msg}), 500
+    except Exception as e:
+        error_msg = f"Error during face recognition: {str(e)}"
+        print(f"[ERROR] {error_msg}")
+        return jsonify({"ok": False, "error": error_msg}), 500
 
 @app.post("/api/attendance/class-submit")
 def submit_class_attendance():
@@ -419,6 +436,147 @@ def get_selected_admin3_student():
     if not selected_admin3_student.get("student_id"):
         return jsonify({"ok": False, "error": "No student selected"}), 404
     return jsonify({"ok": True, **selected_admin3_student}), 200
+
+@app.post("/api/admin3/scan-browser")
+def admin3_scan_browser():
+    """Browser-based face scanning endpoint - receives base64 image from browser camera."""
+    data = request.get_json(force=True)
+    image_data = data.get("image", "")
+    period = data.get("period", "1")
+    
+    if not image_data:
+        return jsonify({"ok": False, "error": "No image data provided"}), 400
+    
+    try:
+        import cv2
+        import numpy as np
+        import base64
+        import json
+        from datetime import datetime
+        import pandas as pd
+        
+        # Decode base64 image
+        image_data = image_data.split(',')[1] if ',' in image_data else image_data
+        image_bytes = base64.b64decode(image_data)
+        nparr = np.frombuffer(image_bytes, np.uint8)
+        frame = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        
+        if frame is None:
+            return jsonify({"ok": False, "error": "Invalid image data"}), 400
+        
+        # Load students registry
+        students_file = os.path.join(os.path.dirname(__file__), "admin3_students.json")
+        students = {}
+        if os.path.exists(students_file):
+            with open(students_file, 'r') as f:
+                students = json.load(f)
+        
+        if not students:
+            return jsonify({"ok": False, "error": "No students registered. Import students first."}), 400
+        
+        # Load face dataset and train recognizer
+        dataset_path = os.path.join(os.path.dirname(__file__), "dataset")
+        face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+        face_recognizer = cv2.face.LBPHFaceRecognizer_create()
+        
+        known_faces = []
+        known_ids = []
+        
+        if not os.path.isdir(dataset_path):
+            return jsonify({"ok": False, "error": "No face dataset found. Register student faces first."}), 400
+        
+        for file in os.listdir(dataset_path):
+            if file.lower().endswith(".jpg"):
+                path = os.path.join(dataset_path, file)
+                img = cv2.imread(path)
+                if img is None:
+                    continue
+                gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+                faces = face_cascade.detectMultiScale(gray, 1.3, 5)
+                if len(faces) == 0:
+                    continue
+                (x, y, w, h) = faces[0]
+                face_roi = gray[y:y+h, x:x+w]
+                face_roi = cv2.resize(face_roi, (200, 200))
+                known_faces.append(face_roi)
+                known_ids.append(file.replace(".jpg", "").strip().upper())
+        
+        if not known_faces:
+            return jsonify({"ok": False, "error": "No trained faces found in dataset"}), 400
+        
+        # Train recognizer
+        labels = [i for i in range(len(known_ids))]
+        face_recognizer.train(known_faces, np.array(labels))
+        
+        # Detect and recognize face in the frame
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        faces = face_cascade.detectMultiScale(gray, 1.3, 5)
+        
+        if len(faces) == 0:
+            return jsonify({"ok": True, "student": None, "message": "No face detected"}), 200
+        
+        # Process the first detected face
+        (x, y, w, h) = faces[0]
+        face_roi = gray[y:y+h, x:x+w]
+        face_roi = cv2.resize(face_roi, (200, 200))
+        
+        label, confidence = face_recognizer.predict(face_roi)
+        
+        if confidence >= 80 or label >= len(known_ids):
+            return jsonify({"ok": True, "student": None, "message": "Face not recognized"}), 200
+        
+        student_id = known_ids[label]
+        student_name = students.get(student_id, "Unknown")
+        
+        # Mark attendance
+        csv_path = _admin3_csv_path()
+        ensure_attendance_file = True
+        parent_dir = os.path.dirname(csv_path)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+        if not os.path.exists(csv_path):
+            pd.DataFrame(columns=["StudentID", "Name", "Date", "Time", "Period"]).to_csv(csv_path, index=False)
+        
+        now = datetime.now()
+        df = pd.read_csv(csv_path)
+        
+        # Check if already marked today in this period
+        today = str(now.date())
+        already_marked = df[(df["StudentID"] == student_id) & 
+                          (df["Date"] == today) & 
+                          (df["Period"] == period)]
+        
+        if len(already_marked) > 0:
+            return jsonify({
+                "ok": True, 
+                "student": {"id": student_id, "name": student_name},
+                "already_marked": True,
+                "message": f"Already marked for Period {period} today"
+            }), 200
+        
+        # Add new attendance record
+        new_record = {
+            "StudentID": student_id,
+            "Name": student_name,
+            "Date": today,
+            "Time": now.strftime("%H:%M:%S"),
+            "Period": period
+        }
+        df = pd.concat([df, pd.DataFrame([new_record])], ignore_index=True)
+        df.to_csv(csv_path, index=False)
+        
+        return jsonify({
+            "ok": True,
+            "student": {"id": student_id, "name": student_name},
+            "marked": True,
+            "confidence": float(100 - confidence),
+            "message": f"Attendance marked successfully"
+        }), 200
+        
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"ok": False, "error": str(e)}), 500
 
 @app.put("/api/admin3/attendance")
 def update_admin3_attendance():

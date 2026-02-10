@@ -25,23 +25,54 @@ def load_known_faces(dataset_path: str = DATASET_PATH) -> Tuple[List[np.ndarray]
     if not os.path.isdir(dataset_path):
         raise FileNotFoundError(f"Dataset folder not found: {dataset_path}")
 
-    for file in os.listdir(dataset_path):
-        if file.lower().endswith(".jpg"):
-            path = os.path.join(dataset_path, file)
-            img = cv2.imread(path)
-            if img is None:
-                continue
-            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-            faces = face_cascade.detectMultiScale(gray, 1.3, 5)
-            if len(faces) == 0:
-                # Skip images with no detectable face
-                continue
-            # Get the first face detected
-            (x, y, w, h) = faces[0]
-            face_roi = gray[y:y+h, x:x+w]
-            face_roi = cv2.resize(face_roi, (200, 200))
-            known_faces.append(face_roi)
-            known_ids.append(file.replace(".jpg", ""))
+    files_in_dataset = os.listdir(dataset_path)
+    jpg_files = [f for f in files_in_dataset if f.lower().endswith(".jpg")]
+    
+    print(f"[DEBUG] Dataset path: {dataset_path}")
+    print(f"[DEBUG] Total files: {len(files_in_dataset)}, JPG files: {len(jpg_files)}")
+    
+    if not jpg_files:
+        raise ValueError(f"No .jpg files found in dataset folder: {dataset_path}")
+
+    loaded_count = 0
+    failed_count = 0
+    
+    for file in jpg_files:
+        path = os.path.join(dataset_path, file)
+        rfid = file.replace(".jpg", "")
+        
+        img = cv2.imread(path)
+        if img is None:
+            print(f"[DEBUG] Could not read image: {file}")
+            failed_count += 1
+            continue
+            
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        faces = face_cascade.detectMultiScale(gray, 1.3, 5)
+        
+        if len(faces) == 0:
+            # Skip images with no detectable face
+            print(f"[DEBUG] No face detected in: {file}")
+            failed_count += 1
+            continue
+            
+        # Get the first face detected
+        (x, y, w, h) = faces[0]
+        face_roi = gray[y:y+h, x:x+w]
+        face_roi = cv2.resize(face_roi, (200, 200))
+        known_faces.append(face_roi)
+        known_ids.append(rfid)
+        print(f"[DEBUG] Loaded face for RFID: {rfid}")
+        loaded_count += 1
+
+    print(f"[DEBUG] Total loaded: {loaded_count}, Failed: {failed_count}")
+    
+    if not known_faces:
+        raise ValueError(
+            f"No valid faces loaded from dataset. "
+            f"Processed {len(jpg_files)} JPG files but {len(jpg_files) - loaded_count} had no detectable faces. "
+            f"Check that images contain clear face images."
+        )
 
     return known_faces, known_ids
 
@@ -70,31 +101,35 @@ def mark_attendance_interactive(
     try:
         known_faces, known_ids = load_known_faces(dataset_path)
     except Exception as e:
-        print(f"Error loading faces: {e}")
-        return False
+        error_msg = f"Error loading faces: {e}"
+        print(f"[ERROR] {error_msg}")
+        raise ValueError(error_msg) from e
 
     if not known_faces:
-        print(f"No known faces available in dataset folder: {dataset_path}")
-        print("Please add face images using: python add_student.py <RFID>")
-        return False
+        error_msg = f"No known faces available in dataset folder: {dataset_path}. Please add face images using: python add_student.py <RFID>"
+        print(f"[ERROR] {error_msg}")
+        raise ValueError(error_msg)
 
     # Check if the RFID exists in dataset
     if rfid not in known_ids:
-        print(f"RFID {rfid} not found in dataset. Available RFIDs: {', '.join(known_ids)}")
-        return False
+        error_msg = f"RFID '{rfid}' not found in dataset. Available RFIDs: {', '.join(known_ids)}"
+        print(f"[ERROR] {error_msg}")
+        raise ValueError(error_msg)
 
     # Train the face recognizer with known faces
     labels = [i for i in range(len(known_ids))]
     try:
         face_recognizer.train(known_faces, np.array(labels))
     except Exception as e:
-        print(f"Error training face recognizer: {e}")
-        return False
+        error_msg = f"Error training face recognizer: {e}"
+        print(f"[ERROR] {error_msg}")
+        raise RuntimeError(error_msg) from e
 
     cap = cv2.VideoCapture(camera_index)
     if not cap.isOpened():
-        print("Cannot access camera.")
-        return False
+        error_msg = f"Camera not accessible (camera index: {camera_index}). Check camera permissions and that the device is available."
+        print(f"[ERROR] {error_msg}")
+        raise RuntimeError(error_msg)
 
     try:
         while True:

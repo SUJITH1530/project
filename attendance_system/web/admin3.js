@@ -331,7 +331,7 @@ document.getElementById("start-scan").addEventListener("click", async () => {
   
   const results = document.getElementById("results");
   results.style.display = "block";
-  results.innerHTML = "<strong>Scanner starting...</strong><br>Camera will open. Face the camera. Press ESC to stop scanning.";
+  results.innerHTML = "<strong>Scanner starting...</strong><br>Opening camera on server... This may take a moment.<br><small style='color:#666'>If camera doesn't open, use Browser Camera Scanner instead.</small>";
   
   try {
     const res = await fetch(`${API}/admin3/scan`, {
@@ -346,10 +346,41 @@ document.getElementById("start-scan").addEventListener("click", async () => {
       loadStats();
       loadRecords();
     } else {
-      results.innerHTML = `<strong>✗ Error:</strong> ${data.error}`;
+      // Enhanced error message with actionable steps
+      const errorMsg = data.error || "Unknown error occurred";
+      const isCameraError = errorMsg.toLowerCase().includes("camera");
+      
+      results.innerHTML = `
+        <div style="background:#fee2e2;border-left:4px solid #ef4444;padding:15px;border-radius:8px;">
+          <strong style="color:#991b1b;">✗ Error:</strong>
+          <p style="margin:10px 0;color:#7f1d1d;">${errorMsg}</p>
+          ${isCameraError ? `
+            <div style="background:#fef3c7;padding:12px;border-radius:6px;margin-top:12px;">
+              <p style="margin:0 0 10px;color:#92400e;font-weight:600;">💡 Solution: Use Browser Camera Scanner</p>
+              <p style="margin:0 0 10px;color:#92400e;font-size:14px;">
+                The Browser Camera Scanner works more reliably for web applications and can access cameras remotely.
+              </p>
+              <a href="/camera-scanner.html" 
+                 style="display:inline-block;padding:10px 20px;background:#3b82f6;color:white;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;">
+                🌐 Open Browser Camera Scanner
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
     }
   } catch (e) {
-    results.innerHTML = `<strong>✗ Error:</strong> ${e.message}`;
+    results.innerHTML = `
+      <div style="background:#fee2e2;border-left:4px solid #ef4444;padding:15px;border-radius:8px;">
+        <strong style="color:#991b1b;">✗ Connection Error:</strong>
+        <p style="margin:10px 0;color:#7f1d1d;">${e.message}</p>
+        <p style="margin:10px 0;color:#7f1d1d;font-size:14px;">Try using the Browser Camera Scanner for better reliability.</p>
+        <a href="/camera-scanner.html" 
+           style="display:inline-block;padding:10px 20px;background:#3b82f6;color:white;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;">
+          🌐 Open Browser Camera Scanner
+        </a>
+      </div>
+    `;
   }
 });
 

@@ -85,12 +85,13 @@ document.getElementById("start").addEventListener("click", async () => {
   });
   const data = await res.json();
   if (data.ok) {
-    alert("Attendance Marked ✔ (Close camera with ESC)");
+    alert("✓ Attendance Marked Successfully (Close camera with ESC)");
     loadStats();
     loadAttendance();
     loadStudents();
   } else {
-    alert(data.error || "Attendance not marked. Check camera access and ensure face images exist in dataset folder.");
+    const errorMsg = data.error || "Attendance not marked. Check camera access and ensure face images exist in dataset folder.";
+    alert("⚠ Attendance Not Marked:\n\n" + errorMsg + "\n\nTip: Run 'python diagnose_face_recognition.py' for detailed diagnostics.");
   }
 });
 

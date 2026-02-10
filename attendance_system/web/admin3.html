@@ -52,6 +52,18 @@
         </div>
 
         <h2>📹 Face Scanning</h2>
+        
+        <!-- Alert about camera access -->
+        <div style="background:#dbeafe;border-left:4px solid #3b82f6;padding:15px;margin-bottom:15px;border-radius:8px;">
+          <p style="margin:0;color:#1e40af;font-weight:600">💡 Camera Not Working?</p>
+          <p style="margin:8px 0 0;color:#1e40af;font-size:14px">
+            If you see "Cannot access camera", use the <strong>Browser Camera Scanner</strong> instead:
+          </p>
+          <a href="/camera-scanner.html" style="display:inline-block;margin-top:10px;padding:10px 20px;background:#3b82f6;color:white;border-radius:8px;text-decoration:none;font-weight:600;">
+            🌐 Open Browser Camera Scanner
+          </a>
+        </div>
+
         <label>Select Period</label>
         <select id="period" class="period-select">
           <option value="1">Period 1</option>
@@ -61,7 +73,7 @@
           <option value="5">Period 5</option>
           <option value="6">Period 6</option>
         </select>
-        <button id="start-scan" class="scan-btn">Start Face Scanning</button>
+        <button id="start-scan" class="scan-btn">Start Face Scanning (Desktop Camera)</button>
         <div id="results" class="results" style="display:none"></div>
       </div>
 
